@@ -1,0 +1,504 @@
+
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CT+ | Verify Bus Owners</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Unique namespace for verify owners page */
+        .ctplus-verify-wrapper {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .ctplus-verify-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 50%, #66BB6A 100%);
+            z-index: -2;
+        }
+
+        .ctplus-verify-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(102, 187, 106, 0.2) 0%, transparent 50%);
+            animation: ctplus-verify-pulse 15s ease-in-out infinite;
+        }
+
+        .ctplus-verify-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><path d="M30 10 L40 10 L40 35 L35 40 L25 40 L20 35 L20 10 L30 10 M22 15 L38 15 M22 25 L38 25 M25 30 C25 31.5 26 32 27 32 C28 32 29 31.5 29 30 M31 30 C31 31.5 32 32 33 32 C34 32 35 31.5 35 30" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        @keyframes ctplus-verify-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes ctplus-verify-fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ctplus-verify-container {
+            position: relative;
+            z-index: 1;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .ctplus-verify-header {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: ctplus-verify-fadeInUp 0.6s ease-out;
+        }
+
+        .ctplus-verify-header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .ctplus-verify-header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .ctplus-verify-header-title h2 {
+            color: #1A237E;
+            font-weight: 700;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .ctplus-verify-count-badge {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-verify-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+            animation: ctplus-verify-fadeInUp 0.8s ease-out;
+        }
+
+        .ctplus-owner-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 2px solid transparent;
+        }
+
+        .ctplus-owner-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            border-color: #66BB6A;
+        }
+
+        .ctplus-owner-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .ctplus-owner-photo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #66BB6A;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-owner-basic-info {
+            flex: 1;
+        }
+
+        .ctplus-owner-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1A237E;
+            margin-bottom: 5px;
+        }
+
+        .ctplus-owner-phone {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ctplus-owner-phone i {
+            color: #66BB6A;
+        }
+
+        .ctplus-owner-details {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .ctplus-owner-detail-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .ctplus-owner-detail-row i {
+            color: #66BB6A;
+            margin-top: 2px;
+            font-size: 16px;
+        }
+
+        .ctplus-owner-actions {
+            margin-top: auto;
+        }
+
+        .ctplus-verify-status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .ctplus-status-pending {
+            background: linear-gradient(135deg, #FFA726 0%, #FB8C00 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 167, 38, 0.3);
+        }
+
+        .ctplus-status-accepted {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-status-rejected {
+            background: linear-gradient(135deg, #EF5350 0%, #E53935 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+        }
+
+        .ctplus-action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ctplus-btn-accept {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+            text-decoration: none;
+        }
+
+        .ctplus-btn-accept:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+            color: white;
+        }
+
+        .ctplus-btn-reject {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #EF5350 0%, #E53935 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+            text-decoration: none;
+        }
+
+        .ctplus-btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 83, 80, 0.4);
+            color: white;
+        }
+
+        .ctplus-btn-view-buses {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+            margin-bottom: 12px;
+            text-decoration: none;
+        }
+
+        .ctplus-btn-view-buses:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 35, 126, 0.4);
+            color: white;
+        }
+
+        .ctplus-verify-empty {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .ctplus-verify-empty-icon {
+            font-size: 80px;
+            color: #66BB6A;
+            margin-bottom: 20px;
+        }
+
+        .ctplus-verify-empty-text {
+            color: #666;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .ctplus-verify-header {
+                padding: 20px 25px;
+            }
+
+            .ctplus-verify-header-title h2 {
+                font-size: 22px;
+            }
+
+            .ctplus-verify-header-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .ctplus-verify-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ctplus-owner-photo {
+                width: 60px;
+                height: 60px;
+            }
+
+            .ctplus-owner-name {
+                font-size: 16px;
+            }
+        }
+         /* Back Button Styling */
+.ctplus-back-btn {
+    background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(26, 35, 126, 0.3);
+}
+
+.ctplus-back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(26, 35, 126, 0.4);
+    color: white;
+}
+
+    </style>
+</head>
+<body>
+    <div class="ctplus-verify-wrapper">
+        <div class="ctplus-verify-bg"></div>
+        <div class="ctplus-verify-pattern"></div>
+
+        <div class="container ctplus-verify-container">
+            <!-- Header -->
+            <div class="ctplus-verify-header">
+                <div class="ctplus-verify-header-title">
+                      <button class="ctplus-back-btn" onclick="goBack()">
+                        <i class="bi bi-arrow-left-circle-fill"></i>
+                    </button>
+                    <div class="ctplus-verify-header-icon">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <h2>Verify Bus Owners</h2>
+                </div>
+                <div class="ctplus-verify-count-badge">
+                    <i class="bi bi-people-fill"></i> Total: {{ data|length }}
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% include 'msgalert.html' %}
+
+            <!-- Owners Grid -->
+            <div class="ctplus-verify-grid">
+                {% for owner in data %}
+                <div class="ctplus-owner-card">
+                    <div class="ctplus-owner-header">
+                        <img src="{{ owner.photo.url }}" alt="{{ owner.name }}" class="ctplus-owner-photo">
+                        <div class="ctplus-owner-basic-info">
+                            <div class="ctplus-owner-name">{{ owner.name }}</div>
+                            <div class="ctplus-owner-phone">
+                                <i class="bi bi-telephone-fill"></i>
+                                <span>{{ owner.phno }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ctplus-owner-details">
+                        <div class="ctplus-owner-detail-row">
+                            <i class="bi bi-envelope-fill"></i>
+                            <span>{{ owner.email }}</span>
+                        </div>
+                        <div class="ctplus-owner-detail-row">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>{{ owner.place }}, {{ owner.post }} - {{ owner.pin }}</span>
+                        </div>
+                    </div>
+
+                    <div class="ctplus-owner-actions">
+                        {% if owner.status == 'pending' %}
+                            <div class="ctplus-action-buttons">
+                                <a href="/CTplus/AcceptBusOwner/{{owner.id}}/" class="ctplus-btn-accept" onclick="return confirm('Accept {{ owner.name }}?')">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Accept
+                                </a>
+                                <a href="/CTplus/RejectBusOwner/{{owner.id}}/" class="ctplus-btn-reject" onclick="return confirm('Reject {{ owner.name }}?')">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Reject
+                                </a>
+                            </div>
+                            <span class="ctplus-verify-status-badge ctplus-status-pending">
+                                <i class="bi bi-hourglass-split"></i>
+                                Pending Verification
+                            </span>
+
+                        {% elif owner.status == 'Accepted' %}
+                            <a href="/CTplus/AdminViewBuses/{{owner.id}}/" class="ctplus-btn-view-buses">
+                                <i class="bi bi-bus-front-fill"></i>
+                                View Buses
+                            </a>
+                            <span class="ctplus-verify-status-badge ctplus-status-accepted">
+                                <i class="bi bi-check2-all"></i>
+                                Accepted
+                            </span>
+
+                        {% elif owner.status == 'Rejected' %}
+                            <span class="ctplus-verify-status-badge ctplus-status-rejected">
+                                <i class="bi bi-x-octagon-fill"></i>
+                                Rejected
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="ctplus-verify-empty">
+                    <i class="bi bi-person-slash ctplus-verify-empty-icon"></i>
+                    <p class="ctplus-verify-empty-text">No bus owners registered yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function goBack() {
+    window.history.back();
+}
+</script>
+</body>
+</html>

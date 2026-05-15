@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CT+ | Route Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Unique namespace for route management page */
+        .ctplus-routes-wrapper {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .ctplus-routes-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 50%, #66BB6A 100%);
+            z-index: -2;
+        }
+
+        .ctplus-routes-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(102, 187, 106, 0.2) 0%, transparent 50%);
+            animation: ctplus-routes-pulse 15s ease-in-out infinite;
+        }
+
+        .ctplus-routes-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><path d="M30 10 L40 10 L40 35 L35 40 L25 40 L20 35 L20 10 L30 10 M22 15 L38 15 M22 25 L38 25 M25 30 C25 31.5 26 32 27 32 C28 32 29 31.5 29 30 M31 30 C31 31.5 32 32 33 32 C34 32 35 31.5 35 30" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        @keyframes ctplus-routes-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes ctplus-routes-fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+
+        .ctplus-routes-header {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: ctplus-routes-fadeInUp 0.6s ease-out;
+        }
+
+        .ctplus-routes-header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .ctplus-routes-header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .ctplus-routes-header-title h2 {
+            color: #1A237E;
+            font-weight: 700;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .ctplus-routes-add-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-routes-add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+        }
+
+        .ctplus-routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            animation: ctplus-routes-fadeInUp 0.8s ease-out;
+        }
+
+        .ctplus-route-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 2px solid transparent;
+        }
+
+        .ctplus-route-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            border-color: #66BB6A;
+        }
+
+        .ctplus-route-header {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .ctplus-route-path {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1A237E;
+        }
+
+        .ctplus-route-from {
+            color: #1A237E;
+        }
+
+        .ctplus-route-arrow {
+            color: #66BB6A;
+            font-size: 20px;
+        }
+
+        .ctplus-route-to {
+            color: #1A237E;
+        }
+
+        .ctplus-route-details {
+            flex-grow: 1;
+            margin-bottom: 20px;
+        }
+
+        .ctplus-route-details-text {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            background: #F5F7FA;
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 3px solid #66BB6A;
+        }
+
+        .ctplus-route-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .ctplus-route-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .ctplus-route-btn-stops {
+            background: linear-gradient(135deg, #29B6F6 0%, #0288D1 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(41, 182, 246, 0.3);
+        }
+
+        .ctplus-route-btn-stops:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(41, 182, 246, 0.4);
+            color: white;
+        }
+
+        .ctplus-route-btn-edit {
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 35, 126, 0.3);
+        }
+
+        .ctplus-route-btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26, 35, 126, 0.4);
+        }
+
+        .ctplus-route-btn-delete {
+            background: linear-gradient(135deg, #EF5350 0%, #E53935 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 83, 80, 0.3);
+        }
+
+        .ctplus-route-btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239, 83, 80, 0.4);
+            color: white;
+        }
+
+        .ctplus-routes-empty {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .ctplus-routes-empty-icon {
+            font-size: 80px;
+            color: #66BB6A;
+            margin-bottom: 20px;
+        }
+
+        .ctplus-routes-empty-text {
+            color: #666;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        /* Modal Styling */
+        .ctplus-route-modal {
+            z-index: 9999;
+        }
+
+        .ctplus-route-modal .modal-backdrop {
+            z-index: 9998;
+        }
+
+        .ctplus-route-modal .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+            position: relative;
+            z-index: 10000;
+        }
+
+        .ctplus-route-modal .modal-header {
+            padding: 25px 30px;
+            border: none;
+        }
+
+        .ctplus-route-modal .modal-header.ctplus-modal-add {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+        }
+
+        .ctplus-route-modal .modal-header.ctplus-modal-edit {
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            color: white;
+        }
+
+        .ctplus-route-modal .modal-title {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ctplus-route-modal .modal-body {
+            padding: 30px;
+        }
+
+        .ctplus-route-modal .form-label {
+            font-weight: 600;
+            color: #1A237E;
+            margin-bottom: 8px;
+        }
+
+        .ctplus-route-modal input,
+        .ctplus-route-modal textarea {
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .ctplus-route-modal input:focus,
+        .ctplus-route-modal textarea:focus {
+            outline: none;
+            border-color: #1A237E;
+            box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
+        }
+
+        .ctplus-route-modal textarea {
+            resize: vertical;
+        }
+
+        .ctplus-route-modal .modal-footer {
+            padding: 20px 30px;
+            border: none;
+            background: #F8F9FA;
+        }
+
+        .ctplus-modal-btn-cancel {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: 2px solid #E0E0E0;
+            background: white;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .ctplus-modal-btn-cancel:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        .ctplus-modal-btn-submit {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .ctplus-modal-btn-add {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-modal-btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+        }
+
+        .ctplus-modal-btn-save {
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+        }
+
+        .ctplus-modal-btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 35, 126, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .ctplus-routes-header {
+                padding: 20px 25px;
+            }
+
+            .ctplus-routes-header-title h2 {
+                font-size: 22px;
+            }
+
+            .ctplus-routes-header-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .ctplus-routes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ctplus-route-actions {
+                flex-direction: column;
+            }
+
+            .ctplus-route-btn {
+                width: 100%;
+            }
+        }
+        /* Back Button Styling */
+.ctplus-back-btn {
+    background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(26, 35, 126, 0.3);
+}
+
+.ctplus-back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(26, 35, 126, 0.4);
+    color: white;
+}
+
+    </style>
+</head>
+<body>
+<br><br>
+    <div class="ctplus-routes-wrapper">
+        <div class="ctplus-routes-bg"></div>
+        <div class="ctplus-routes-pattern"></div>
+
+        <div class="container ctplus-routes-container">
+            <!-- Header -->
+            <div class="ctplus-routes-header">
+                <div class="ctplus-routes-header-title">
+                    <button class="ctplus-back-btn" onclick="goBack()">
+                        <i class="bi bi-arrow-left-circle-fill"></i>
+                    </button>
+                    <div class="ctplus-routes-header-icon">
+                        <i class="bi bi-signpost-2-fill"></i>
+                    </div>
+                    <h2>Route Management</h2>
+                </div>
+
+                <button class="ctplus-routes-add-btn" data-bs-toggle="modal" data-bs-target="#addModal">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Add Route
+                </button>
+            </div>
+
+            <!-- Routes Grid -->
+            <div class="ctplus-routes-grid">
+                {% for route in data %}
+                <div class="ctplus-route-card">
+                    <div class="ctplus-route-header">
+                        <div class="ctplus-route-path">
+                            <span class="ctplus-route-from">{{ route.From }}</span>
+                            <i class="bi bi-arrow-right-circle-fill ctplus-route-arrow"></i>
+                            <span class="ctplus-route-to">{{ route.To }}</span>
+                        </div>
+                    </div>
+
+                    <div class="ctplus-route-details">
+                        <div class="ctplus-route-details-text">
+                            {{ route.details|default:"No details provided." }}
+                        </div>
+                    </div>
+
+                    <div class="ctplus-route-actions">
+                        <a href="/CTplus/ViewStops/{{route.id}}/" class="ctplus-route-btn ctplus-route-btn-stops">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            Stops
+                        </a>
+                        <button class="ctplus-route-btn ctplus-route-btn-edit" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editModal{{ route.id }}">
+                            <i class="bi bi-pencil-fill"></i>
+                            Edit
+                        </button>
+                        <a href="/CTplus/DeleteRoute/{{route.id}}/" 
+                           class="ctplus-route-btn ctplus-route-btn-delete" 
+                           onclick="return confirm('Delete route from {{ route.From }} to {{ route.To }}?')">
+                            <i class="bi bi-trash-fill"></i>
+                            Delete
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Edit Modal -->
+                <div class="modal fade ctplus-route-modal" id="editModal{{ route.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <form method="post" action="/CTplus/EditRoute/{{route.id}}/">
+                            {% csrf_token %}
+                            <div class="modal-content">
+                                <div class="modal-header ctplus-modal-edit">
+                                    <h5 class="modal-title">
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit Route
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">From <span class="text-danger">*</span></label>
+                                        <input type="text" name="from" class="form-control" value="{{ route.From }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">To <span class="text-danger">*</span></label>
+                                        <input type="text" name="to" class="form-control" value="{{ route.To }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Details</label>
+                                        <textarea name="details" class="form-control" rows="3" placeholder="Optional route notes...">{{ route.details }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn ctplus-modal-btn-cancel" data-bs-dismiss="modal">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </button>
+                                    <button type="submit" class="btn ctplus-modal-btn-submit ctplus-modal-btn-save">
+                                        <i class="bi bi-check-circle-fill"></i> Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="ctplus-routes-empty">
+                    <i class="bi bi-signpost-2 ctplus-routes-empty-icon"></i>
+                    <p class="ctplus-routes-empty-text">No routes added yet. Click "Add Route" to get started!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Route Modal -->
+    <div class="modal fade ctplus-route-modal" id="addModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" action="/CTplus/AddRoute/">
+                {% csrf_token %}
+                <div class="modal-content">
+                    <div class="modal-header ctplus-modal-add">
+                        <h5 class="modal-title">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            Add New Route
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">From <span class="text-danger">*</span></label>
+                            <input type="text" name="from" class="form-control" placeholder="e.g., New York" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">To <span class="text-danger">*</span></label>
+                            <input type="text" name="to" class="form-control" placeholder="e.g., Boston" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Details</label>
+                            <textarea name="details" class="form-control" rows="3" placeholder="Optional route notes..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn ctplus-modal-btn-cancel" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn ctplus-modal-btn-submit ctplus-modal-btn-add">
+                            <i class="bi bi-plus-circle-fill"></i> Add Route
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function goBack() {
+    window.history.back();
+}
+</script>
+
+</body>
+</html>

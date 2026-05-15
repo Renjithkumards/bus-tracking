@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CT+ | Complaints</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Unique namespace for complaints page */
+        .ctplus-complaints-wrapper {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .ctplus-complaints-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 50%, #66BB6A 100%);
+            z-index: -2;
+        }
+
+        .ctplus-complaints-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(102, 187, 106, 0.2) 0%, transparent 50%);
+            animation: ctplus-complaints-pulse 15s ease-in-out infinite;
+        }
+
+        .ctplus-complaints-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><path d="M30 10 L40 10 L40 35 L35 40 L25 40 L20 35 L20 10 L30 10 M22 15 L38 15 M22 25 L38 25 M25 30 C25 31.5 26 32 27 32 C28 32 29 31.5 29 30 M31 30 C31 31.5 32 32 33 32 C34 32 35 31.5 35 30" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        @keyframes ctplus-complaints-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes ctplus-complaints-fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+
+        .ctplus-complaints-header {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: ctplus-complaints-fadeInUp 0.6s ease-out;
+        }
+
+        .ctplus-complaints-header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .ctplus-complaints-header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .ctplus-complaints-header-title h2 {
+            color: #1A237E;
+            font-weight: 700;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .ctplus-complaints-count-badge {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-complaints-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            animation: ctplus-complaints-fadeInUp 0.8s ease-out;
+        }
+
+        .ctplus-complaint-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 2px solid transparent;
+        }
+
+        .ctplus-complaint-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            border-color: #66BB6A;
+        }
+
+        .ctplus-complaint-student-info {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .ctplus-complaint-student-name {
+            font-weight: 700;
+            color: #1A237E;
+            font-size: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctplus-complaint-student-name i {
+            color: #66BB6A;
+        }
+
+        .ctplus-complaint-bus-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .ctplus-complaint-bus-info i {
+            color: #66BB6A;
+        }
+
+        .ctplus-complaint-date {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .ctplus-complaint-date i {
+            color: #66BB6A;
+        }
+
+        .ctplus-complaint-content {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .ctplus-complaint-label {
+            font-weight: 700;
+            color: #1A237E;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .ctplus-complaint-text {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+            background: #F5F7FA;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #66BB6A;
+        }
+
+        .ctplus-complaint-status {
+            margin-bottom: 15px;
+        }
+
+        .ctplus-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .ctplus-status-pending {
+            background: linear-gradient(135deg, #FFA726 0%, #FB8C00 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 167, 38, 0.3);
+        }
+
+        .ctplus-status-replied {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-complaint-reply-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+        }
+
+        .ctplus-complaint-reply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 35, 126, 0.4);
+        }
+
+        .ctplus-complaint-reply-box {
+            background: #F0F8F4;
+            border: 2px solid #66BB6A;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .ctplus-complaint-reply-label {
+            font-weight: 700;
+            color: #1A237E;
+            font-size: 13px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ctplus-complaint-reply-text {
+            color: #333;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .ctplus-complaints-empty {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .ctplus-complaints-empty-icon {
+            font-size: 80px;
+            color: #66BB6A;
+            margin-bottom: 20px;
+        }
+
+        .ctplus-complaints-empty-text {
+            color: #666;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        /* Modal Styling */
+        .ctplus-modal .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+        }
+
+        .ctplus-modal .modal-header {
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            color: white;
+            padding: 25px 30px;
+            border: none;
+        }
+
+        .ctplus-modal .modal-title {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ctplus-modal .modal-body {
+            padding: 30px;
+        }
+
+        .ctplus-modal-student-name {
+            font-weight: 700;
+            color: #1A237E;
+            margin-bottom: 5px;
+        }
+
+        .ctplus-modal-complaint-text {
+            background: #F5F7FA;
+            padding: 15px;
+            border-radius: 12px;
+            color: #555;
+            border-left: 4px solid #66BB6A;
+            margin-bottom: 20px;
+        }
+
+        .ctplus-modal textarea {
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        .ctplus-modal textarea:focus {
+            outline: none;
+            border-color: #1A237E;
+            box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
+        }
+
+        .ctplus-modal .modal-footer {
+            padding: 20px 30px;
+            border: none;
+            background: #F8F9FA;
+        }
+
+        .ctplus-modal-btn-cancel {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: 2px solid #E0E0E0;
+            background: white;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .ctplus-modal-btn-cancel:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        .ctplus-modal-btn-send {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .ctplus-modal-btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .ctplus-complaints-header {
+                padding: 20px 25px;
+            }
+
+            .ctplus-complaints-header-title h2 {
+                font-size: 22px;
+            }
+
+            .ctplus-complaints-header-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .ctplus-complaints-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+                 /* Back Button Styling */
+        .ctplus-back-btn {
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(26, 35, 126, 0.3);
+        }
+
+        .ctplus-back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26, 35, 126, 0.4);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="ctplus-complaints-wrapper">
+        <div class="ctplus-complaints-bg"></div>
+        <div class="ctplus-complaints-pattern"></div>
+
+        <div class="container ctplus-complaints-container">
+            <!-- Header -->
+            <div class="ctplus-complaints-header">
+                <div class="ctplus-complaints-header-title">
+                    <button class="ctplus-back-btn" onclick="goBack()">
+                        <i class="bi bi-arrow-left-circle-fill"></i>
+                    </button>
+                    <div class="ctplus-complaints-header-icon">
+                        <i class="bi bi-chat-square-text"></i>
+                    </div>
+                    <h2>Complaints Management</h2>
+                </div>
+                <div class="ctplus-complaints-count-badge">
+                    <i class="bi bi-list-check"></i> Total: <span id="totalCount">{{data.count}}</span>
+                </div>
+            </div>
+
+            <!-- Messages Alert Area -->
+            <div id="messagesArea"></div>
+
+            <!-- Complaints Grid -->
+<!-- Complaints Grid -->
+<div class="ctplus-complaints-grid" id="complaintsGrid">
+    {% for i in data %}
+    <div class="ctplus-complaint-card">
+        <div class="ctplus-complaint-student-info">
+            <div class="ctplus-complaint-student-name">
+                <i class="bi bi-person-fill"></i>
+                <span>{{ i.student.name }}</span>
+            </div>
+            <div class="ctplus-complaint-bus-info">
+                <i class="bi bi-bus-front"></i>
+                <span>{{ i.bus.name }} ({{ i.bus.number }})</span>
+            </div>
+            <div class="ctplus-complaint-date">
+                <i class="bi bi-calendar3"></i>
+                <span>{{ i.date|date:"d M Y" }}</span>
+            </div>
+        </div>
+
+        <div class="ctplus-complaint-content">
+            <div class="ctplus-complaint-label">Complaint:</div>
+            <div class="ctplus-complaint-text">
+                {{ i.complaint }}
+            </div>
+        </div>
+
+        {% if i.replay == '' %}
+        <!-- Pending complaint -->
+        <div class="ctplus-complaint-status">
+            <span class="ctplus-status-badge ctplus-status-pending">
+                <i class="bi bi-hourglass-split"></i>
+                Awaiting Reply
+            </span>
+        </div>
+
+        <button class="ctplus-complaint-reply-btn"
+            onclick="openReplyModal('{{ i.id }}', '{{ i.student.name }}', `{{ i.complaint|escapejs }}`)">
+            <i class="bi bi-reply-fill"></i>
+            Reply to Complaint
+        </button>
+
+        {% else %}
+        <!-- Already replied -->
+        <div class="ctplus-complaint-status">
+            <span class="ctplus-status-badge ctplus-status-replied">
+                <i class="bi bi-check-circle-fill"></i>
+                Replied
+            </span>
+        </div>
+
+        <div class="ctplus-complaint-reply-box">
+            <div class="ctplus-complaint-reply-label">
+                <i class="bi bi-chat-right-quote-fill text-success"></i> Your Reply:
+            </div>
+            <div class="ctplus-complaint-reply-text text-success fw-semibold">
+                {{ i.replay }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="ctplus-complaints-empty">
+        <i class="bi bi-inbox-fill ctplus-complaints-empty-icon"></i>
+        <p class="ctplus-complaints-empty-text">No complaints available at the moment.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Reply Modal -->
+<div class="modal fade ctplus-modal" id="replyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form method="post" id="replyForm">
+            {% csrf_token %}
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-reply-fill"></i>
+                        Reply to Complaint
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="ctplus-modal-student-name">
+                        <strong>Student:</strong> <span id="modalStudentName"></span>
+                    </p>
+                    <div class="ctplus-modal-complaint-text" id="modalComplaintText"></div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Your Reply <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="reply" class="form-control" rows="5" required
+                            placeholder="Type your response here..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn ctplus-modal-btn-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn ctplus-modal-btn-send">
+                        <i class="bi bi-send-fill"></i> Send Reply
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let currentComplaintId = null;
+
+    function openReplyModal(id, studentName, complaintText) {
+        currentComplaintId = id;
+        document.getElementById('modalStudentName').textContent = studentName;
+        document.getElementById('modalComplaintText').textContent = complaintText;
+
+        const modal = new bootstrap.Modal(document.getElementById('replyModal'));
+        modal.show();
+    }
+
+    document.getElementById('replyForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const replyText = this.querySelector('textarea[name="reply"]').value.trim();
+        if (!replyText) return alert("Please enter a reply before submitting.");
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        try {
+            const response = await fetch(`/CTplus/ReplyComplaint/${currentComplaintId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: new URLSearchParams({ 'reply': replyText })
+            });
+
+            if (response.ok) {
+                alert("Reply sent successfully!");
+                window.location.reload();
+            } else {
+                alert("Failed to send reply. Please try again.");
+            }
+        } catch (error) {
+            console.error("Error sending reply:", error);
+            alert("An error occurred. Please check your network connection.");
+        }
+    });
+</script>
+        </div>
+    </div>
+
+<script>
+        function goBack() {
+            window.history.back();
+        }
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+</html>

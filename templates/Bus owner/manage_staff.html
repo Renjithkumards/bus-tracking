@@ -1,0 +1,653 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Staff</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy-blue: #1A237E;
+            --light-navy: #283593;
+            --green: #66BB6A;
+            --light-green: #81C784;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--navy-blue) 0%, var(--light-navy) 50%, rgba(102, 187, 106, 0.2) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .header-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+            color: white;
+        }
+
+        .page-title {
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, var(--green), var(--light-green));
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+            color: white;
+        }
+
+        .staff-card {
+            background: white;
+            border-radius: 20px;
+            border: none;
+            transition: all 0.3s;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .staff-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .staff-header {
+            background: linear-gradient(135deg, var(--navy-blue), var(--light-navy));
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .staff-photo {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin: 0 auto;
+        }
+
+        .staff-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .staff-phone {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .card-body-custom {
+            padding: 1.25rem;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem;
+            background: rgba(26, 35, 126, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .info-row i {
+            color: var(--navy-blue);
+            font-size: 1.1rem;
+        }
+
+        .location-info {
+            background: rgba(102, 187, 106, 0.1);
+            padding: 0.75rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--green);
+            margin-bottom: 1rem;
+        }
+
+        .location-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .location-text i {
+            color: var(--green);
+        }
+
+        .licence-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            background: linear-gradient(135deg, var(--navy-blue), var(--light-navy));
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .licence-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+            color: white;
+        }
+
+        .allocate-btn {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #FF9800, #FFB74D);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .allocate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+            color: white;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, var(--green), var(--light-green));
+            color: white;
+            border: none;
+            padding: 0.65rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #E53935, #EF5350);
+            color: white;
+            border: none;
+            padding: 0.65rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(229, 57, 53, 0.3);
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 57, 53, 0.4);
+            color: white;
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--navy-blue), var(--light-navy));
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .modal-header.bg-success-custom {
+            background: linear-gradient(135deg, var(--green), var(--light-green));
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 0.7rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--navy-blue);
+            box-shadow: 0 0 0 0.2rem rgba(26, 35, 126, 0.15);
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--navy-blue), var(--light-navy));
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, var(--green), var(--light-green));
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 20px;
+            padding: 4rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            color: var(--navy-blue);
+            opacity: 0.3;
+        }
+
+        .password-match {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
+            .header-section {
+                padding: 1.5rem;
+            }
+            .staff-photo {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <a href="javascript:history.back()" class="back-btn">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Back</span>
+                </a>
+            </div>
+            <div class="col">
+                <h1 class="page-title">
+                    <i class="bi bi-people-fill"></i> My Staff
+                </h1>
+                <p class="subtitle">Manage your team members</p>
+            </div>
+            <div class="col-auto">
+                <button class="add-btn" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                    <i class="bi bi-plus-circle-fill"></i> Add Staff
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% include 'msgalert.html' %}
+
+    <!-- Staff Grid -->
+    <div class="row g-4">
+        {% for staff in data %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card staff-card h-100">
+                <!-- Staff Header with Photo -->
+                <div class="staff-header">
+                    <img src="{{ staff.photo.url }}" class="staff-photo" alt="{{ staff.name }}">
+                    <h5 class="staff-name">{{ staff.name }}</h5>
+                    <div class="staff-phone">
+                        <i class="bi bi-telephone-fill"></i>
+                        <span>{{ staff.phno }}</span>
+                    </div>
+                </div>
+
+                <div class="card-body-custom">
+                    <!-- Email -->
+                    <div class="info-row">
+                        <i class="bi bi-envelope-fill"></i>
+                        <span>{{ staff.email }}</span>
+                    </div>
+
+                    <!-- Location Info -->
+                    <div class="location-info">
+                        <p class="location-text">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>{{ staff.place }}, {{ staff.post }} - {{ staff.pin }}</span>
+                        </p>
+                    </div>
+
+                    <!-- Licence Link -->
+                    <a href="{{ staff.licence.url }}" target="_blank" class="licence-link">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                        <span>View Licence</span>
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+
+                    <!-- Allocate Button -->
+                    <a href="/CTplus/AllocateBus/{{ staff.id }}/" class="allocate-btn">
+                        <i class="bi bi-person-check-fill"></i> Allocate Bus
+                    </a>
+
+                    <!-- Actions -->
+                    <div class="action-buttons">
+                        <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editModal{{ staff.id }}">
+                            <i class="bi bi-pencil-fill"></i> Edit
+                        </button>
+                        <a href="/CTplus/DeleteStaff/{{ staff.id }}/"
+                           class="btn-delete"
+                           onclick="return confirm('🗑️ Delete {{ staff.name }}?')">
+                            <i class="bi bi-trash-fill"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editModal{{ staff.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <form method="post" action="/CTplus/EditStaff/{{ staff.id }}/" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-pencil-square"></i> Edit Staff Details
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Full Name</label>
+                                    <input type="text" name="name" class="form-control"
+                                           pattern="[A-Za-z\s]+" value="{{ staff.name }}" required>
+                                    <div class="invalid-feedback">Only letters and spaces.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Phone Number</label>
+                                    <input type="text" name="phone" class="form-control"
+                                           pattern="[0-9]{10}" maxlength="10" value="{{ staff.phno }}" required>
+                                    <div class="invalid-feedback">Exactly 10 digits.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Email</label>
+                                    <input type="email" name="email" class="form-control" value="{{ staff.email }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Place</label>
+                                    <input type="text" name="place" class="form-control" value="{{ staff.place }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Post</label>
+                                    <input type="text" name="post" class="form-control" value="{{ staff.post }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">PIN Code</label>
+                                    <input type="text" name="pin" class="form-control"
+                                           pattern="[0-9]{6}" maxlength="6" value="{{ staff.pin }}" required>
+                                    <div class="invalid-feedback">Exactly 6 digits.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Update Photo (optional)</label>
+                                    <input type="file" name="photo" class="form-control" accept="image/*">
+                                    <small class="text-muted">Leave blank to keep current photo</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Update Licence (optional)</label>
+                                    <input type="file" name="licence" class="form-control" accept="image/*,.pdf">
+                                    <small class="text-muted">Leave blank to keep current licence</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="bi bi-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3 style="color: var(--navy-blue); margin-top: 1rem;">No Staff Yet</h3>
+                <p class="text-muted mb-4">Start by adding your first staff member</p>
+                <button class="add-btn" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                    <i class="bi bi-plus-circle-fill"></i> Add Your First Staff
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form method="post" action="/CTplus/ManageStaff/" enctype="multipart/form-data" id="addStaffForm" novalidate>
+            {% csrf_token %}
+            <div class="modal-content">
+                <div class="modal-header bg-success-custom">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle-fill"></i> Add New Staff
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="name" class="form-control"
+                                   pattern="[A-Za-z\s]+" required placeholder="John Doe">
+                            <div class="invalid-feedback">Only letters and spaces.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Phone Number <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="phone" class="form-control"
+                                   pattern="[0-9]{10}" maxlength="10" required placeholder="9876543210">
+                            <div class="invalid-feedback">Exactly 10 digits.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" name="email" class="form-control" required placeholder="staff@example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Username <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="username" class="form-control"
+                                   minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required placeholder="staff123">
+                            <div class="invalid-feedback">3–20 chars, letters, numbers, underscore.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="password" id="password" class="form-control"
+                                   minlength="6" required placeholder="Enter password">
+                            <div class="invalid-feedback">Min 6 characters.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Confirm Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="confirm_password" id="confirm_password"
+                                   class="form-control" required placeholder="Re-enter password">
+                            <div id="passwordMatch" class="password-match"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                Place <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="place" class="form-control" required placeholder="City/Town">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                Post <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="post" class="form-control" required placeholder="Post Office">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                PIN Code <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="pin" class="form-control"
+                                   pattern="[0-9]{6}" maxlength="6" required placeholder="678901">
+                            <div class="invalid-feedback">Exactly 6 digits.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Photo <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" name="photo" class="form-control" accept="image/*" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Licence Document <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" name="licence" class="form-control" accept="image/*,.pdf" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success-custom">
+                        <i class="bi bi-plus-circle"></i> Add Staff
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Bootstrap validation
+    const form = document.getElementById('addStaffForm');
+    form.addEventListener('submit', function(e) {
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+
+    // Password match
+    const pwd = document.getElementById('password');
+    const confirm = document.getElementById('confirm_password');
+    const matchDiv = document.getElementById('passwordMatch');
+
+    confirm.addEventListener('input', function() {
+        if (pwd.value && confirm.value) {
+            if (pwd.value === confirm.value) {
+                matchDiv.innerHTML = '<i class="bi bi-check-circle-fill"></i> Passwords match';
+                matchDiv.className = 'password-match text-success';
+                confirm.setCustomValidity('');
+            } else {
+                matchDiv.innerHTML = '<i class="bi bi-x-circle-fill"></i> Passwords do not match';
+                matchDiv.className = 'password-match text-danger';
+                confirm.setCustomValidity('Passwords do not match');
+            }
+        } else {
+            matchDiv.innerHTML = '';
+            confirm.setCustomValidity('');
+        }
+    });
+</script>
+
+</body>
+</html>

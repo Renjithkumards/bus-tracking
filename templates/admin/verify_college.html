@@ -1,0 +1,553 @@
+
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CT+ | Verify Colleges</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Unique namespace for verify colleges page */
+        .ctplus-colleges-wrapper {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .ctplus-colleges-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 50%, #66BB6A 100%);
+            z-index: -2;
+        }
+
+        .ctplus-colleges-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(102, 187, 106, 0.2) 0%, transparent 50%);
+            animation: ctplus-colleges-pulse 15s ease-in-out infinite;
+        }
+
+        .ctplus-colleges-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg"><path d="M30 10 L40 10 L40 35 L35 40 L25 40 L20 35 L20 10 L30 10 M22 15 L38 15 M22 25 L38 25 M25 30 C25 31.5 26 32 27 32 C28 32 29 31.5 29 30 M31 30 C31 31.5 32 32 33 32 C34 32 35 31.5 35 30" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        @keyframes ctplus-colleges-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes ctplus-colleges-fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ctplus-colleges-container {
+            position: relative;
+            z-index: 1;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .ctplus-colleges-header {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: ctplus-colleges-fadeInUp 0.6s ease-out;
+        }
+
+        .ctplus-colleges-header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .ctplus-colleges-header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .ctplus-colleges-header-title h2 {
+            color: #1A237E;
+            font-weight: 700;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .ctplus-colleges-count-badge {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-colleges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+            animation: ctplus-colleges-fadeInUp 0.8s ease-out;
+        }
+
+        .ctplus-college-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 2px solid transparent;
+        }
+
+        .ctplus-college-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            border-color: #66BB6A;
+        }
+
+        .ctplus-college-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .ctplus-college-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 3px solid #66BB6A;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-college-basic-info {
+            flex: 1;
+        }
+
+        .ctplus-college-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1A237E;
+            margin-bottom: 5px;
+        }
+
+        .ctplus-college-phone {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ctplus-college-phone i {
+            color: #66BB6A;
+        }
+
+        .ctplus-college-details {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .ctplus-college-detail-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .ctplus-college-detail-row i {
+            color: #66BB6A;
+            margin-top: 2px;
+            font-size: 15px;
+        }
+
+        .ctplus-college-detail-row a {
+            color: #1A237E;
+            text-decoration: none;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .ctplus-college-detail-row a:hover {
+            color: #66BB6A;
+            text-decoration: underline;
+        }
+
+        .ctplus-college-licence {
+            background: #F5F7FA;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 3px solid #66BB6A;
+        }
+
+        .ctplus-college-licence-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .ctplus-college-licence-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ctplus-college-licence-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #1A237E;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .ctplus-college-licence-link:hover {
+            color: #66BB6A;
+            background: #E8F5E9;
+        }
+
+        .ctplus-college-licence-img {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 8px;
+            border: 2px solid #E0E0E0;
+        }
+
+        .ctplus-college-actions {
+            margin-top: auto;
+        }
+
+        .ctplus-colleges-status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .ctplus-college-status-pending {
+            background: linear-gradient(135deg, #FFA726 0%, #FB8C00 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 167, 38, 0.3);
+        }
+
+        .ctplus-college-status-accepted {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .ctplus-college-status-rejected {
+            background: linear-gradient(135deg, #EF5350 0%, #E53935 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+        }
+
+        .ctplus-college-action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ctplus-college-btn-accept {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.3);
+            text-decoration: none;
+        }
+
+        .ctplus-college-btn-accept:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.4);
+            color: white;
+        }
+
+        .ctplus-college-btn-reject {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #EF5350 0%, #E53935 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+            text-decoration: none;
+        }
+
+        .ctplus-college-btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 83, 80, 0.4);
+            color: white;
+        }
+
+        .ctplus-colleges-empty {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .ctplus-colleges-empty-icon {
+            font-size: 80px;
+            color: #66BB6A;
+            margin-bottom: 20px;
+        }
+
+        .ctplus-colleges-empty-text {
+            color: #666;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .ctplus-colleges-header {
+                padding: 20px 25px;
+            }
+
+            .ctplus-colleges-header-title h2 {
+                font-size: 22px;
+            }
+
+            .ctplus-colleges-header-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .ctplus-colleges-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ctplus-college-logo {
+                width: 60px;
+                height: 60px;
+            }
+
+            .ctplus-college-name {
+                font-size: 16px;
+            }
+        }
+         /* Back Button Styling */
+.ctplus-back-btn {
+    background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(26, 35, 126, 0.3);
+}
+
+.ctplus-back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(26, 35, 126, 0.4);
+    color: white;
+}
+
+    </style>
+</head>
+<body>
+    <div class="ctplus-colleges-wrapper">
+        <div class="ctplus-colleges-bg"></div>
+        <div class="ctplus-colleges-pattern"></div>
+
+        <div class="container ctplus-colleges-container">
+            <!-- Header -->
+            <div class="ctplus-colleges-header">
+                <div class="ctplus-colleges-header-title">
+                    <button class="ctplus-back-btn" onclick="goBack()">
+                        <i class="bi bi-arrow-left-circle-fill"></i>
+                    </button>
+                    <div class="ctplus-colleges-header-icon">
+                        <i class="bi bi-building-check"></i>
+                    </div>
+                    <h2>Verify Colleges</h2>
+                </div>
+                <div class="ctplus-colleges-count-badge">
+                    <i class="bi bi-building-fill"></i> Total: {{ data|length }}
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% include 'msgalert.html' %}
+
+            <!-- Colleges Grid -->
+            <div class="ctplus-colleges-grid">
+                {% for college in data %}
+                <div class="ctplus-college-card">
+                    <div class="ctplus-college-header">
+                        <img src="{{ college.image.url }}" alt="{{ college.name }}"
+                             class="ctplus-college-logo" onerror="this.src='/static/images/no-image.png'">
+                        <div class="ctplus-college-basic-info">
+                            <div class="ctplus-college-name">{{ college.name }}</div>
+                            <div class="ctplus-college-phone">
+                                <i class="bi bi-telephone-fill"></i>
+                                <span>{{ college.phno }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ctplus-college-details">
+                        <div class="ctplus-college-detail-row">
+                            <i class="bi bi-envelope-fill"></i>
+                            <span>{{ college.email }}</span>
+                        </div>
+                        <div class="ctplus-college-detail-row">
+                            <i class="bi bi-globe2"></i>
+                            <a href="{{ college.website }}" target="_blank">{{ college.website }}</a>
+                        </div>
+                        <div class="ctplus-college-detail-row">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>{{ college.place }}, {{ college.post }} - {{ college.pin }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Licence Document -->
+                    <div class="ctplus-college-licence">
+                        <div class="ctplus-college-licence-label">Licence Document:</div>
+                        <div class="ctplus-college-licence-content">
+                            {% if college.licence.name|lower|slice:"-4:" == ".pdf" %}
+                                <a href="{{ college.licence.url }}" target="_blank" class="ctplus-college-licence-link">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+                                    View PDF Document
+                                </a>
+                            {% else %}
+                                <img src="{{ college.licence.url }}" alt="Licence" class="ctplus-college-licence-img">
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="ctplus-college-actions">
+                        {% if college.status == 'pending' %}
+                            <div class="ctplus-college-action-buttons">
+                                <a href="/CTplus/AcceptCollege/{{college.id}}" class="ctplus-college-btn-accept" onclick="return confirm('Accept {{ college.name }}?')">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Accept
+                                </a>
+                                <a href="/CTplus/RejectCollege/{{college.id}}" class="ctplus-college-btn-reject" onclick="return confirm('Reject {{ college.name }}?')">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Reject
+                                </a>
+                            </div>
+                            <span class="ctplus-colleges-status-badge ctplus-college-status-pending">
+                                <i class="bi bi-hourglass-split"></i>
+                                Pending Verification
+                            </span>
+
+                        {% elif college.status == 'Accepted' %}
+                            <span class="ctplus-colleges-status-badge ctplus-college-status-accepted">
+                                <i class="bi bi-check2-all"></i>
+                                Accepted
+                            </span>
+
+                        {% elif college.status == 'Rejected' %}
+                            <span class="ctplus-colleges-status-badge ctplus-college-status-rejected">
+                                <i class="bi bi-x-octagon-fill"></i>
+                                Rejected
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="ctplus-colleges-empty">
+                    <i class="bi bi-building-slash ctplus-colleges-empty-icon"></i>
+                    <p class="ctplus-colleges-empty-text">No colleges registered yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function goBack() {
+    window.history.back();
+}
+</script>
+</body>
+</html>

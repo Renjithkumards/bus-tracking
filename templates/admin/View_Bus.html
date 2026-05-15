@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Buses</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .bus-card {
+            transition: all 0.2s;
+            border: 1px solid #e0e0e0;
+        }
+        .bus-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+        .bus-photo {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .permit-link, .photo-link {
+            font-size: 0.85rem;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.35em 0.65em;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0 text-primary">
+                <i class="bi bi-bus-front"></i> Buses
+            </h2>
+            <small class="text-muted">Owner ID: {{ request.GET.id|default:"N/A" }}</small>
+        </div>
+        <a href="/CTplus/VerifyBusOwner/" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Owners
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% include 'msgalert.html' %}
+
+    <!-- Buses Grid -->
+    <div class="row g-4">
+        {% for bus in data %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card bus-card h-100">
+                <img src="{{ bus.photo.url }}" class="bus-photo" alt="{{ bus.name }}">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title text-success mb-2">
+                        {{ bus.name }}
+                    </h5>
+                    <p class="text-muted mb-1">
+                        <i class="bi bi-tag"></i> {{ bus.number }}
+                    </p>
+
+                    <!-- Permit Link -->
+                    <div class="mb-3">
+                        <a href="{{ bus.permit.url }}" target="_blank" class="permit-link text-primary">
+                            <i class="bi bi-file-earmark-text"></i> View Permit
+                        </a>
+                    </div>
+
+
+
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-bus-front display-1"></i>
+                <p class="mt-3">No buses found for this owner.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
